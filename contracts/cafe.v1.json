@@ -1,0 +1,390 @@
+{
+  "version": "cafe.v1",
+  "width": 960,
+  "height": 640,
+  "walls": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 960,
+      "height": 24
+    },
+    {
+      "x": 0,
+      "y": 616,
+      "width": 960,
+      "height": 24
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 640
+    },
+    {
+      "x": 936,
+      "y": 0,
+      "width": 24,
+      "height": 640
+    },
+    {
+      "x": 48,
+      "y": 48,
+      "width": 64,
+      "height": 72
+    },
+    {
+      "x": 136,
+      "y": 48,
+      "width": 88,
+      "height": 56
+    },
+    {
+      "x": 248,
+      "y": 48,
+      "width": 88,
+      "height": 56
+    },
+    {
+      "x": 360,
+      "y": 48,
+      "width": 64,
+      "height": 56
+    },
+    {
+      "x": 448,
+      "y": 48,
+      "width": 120,
+      "height": 56
+    },
+    {
+      "x": 592,
+      "y": 48,
+      "width": 88,
+      "height": 56
+    },
+    {
+      "x": 704,
+      "y": 48,
+      "width": 88,
+      "height": 56
+    },
+    {
+      "x": 816,
+      "y": 48,
+      "width": 88,
+      "height": 56
+    },
+    {
+      "x": 64,
+      "y": 216,
+      "width": 100,
+      "height": 72
+    },
+    {
+      "x": 264,
+      "y": 216,
+      "width": 100,
+      "height": 72
+    },
+    {
+      "x": 64,
+      "y": 392,
+      "width": 100,
+      "height": 72
+    },
+    {
+      "x": 264,
+      "y": 392,
+      "width": 100,
+      "height": 72
+    },
+    {
+      "x": 592,
+      "y": 216,
+      "width": 288,
+      "height": 56
+    },
+    {
+      "x": 464,
+      "y": 216,
+      "width": 80,
+      "height": 72
+    },
+    {
+      "x": 816,
+      "y": 392,
+      "width": 88,
+      "height": 64
+    },
+    {
+      "x": 704,
+      "y": 392,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "x": 592,
+      "y": 392,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "x": 816,
+      "y": 536,
+      "width": 88,
+      "height": 56
+    },
+    {
+      "x": 704,
+      "y": 536,
+      "width": 64,
+      "height": 56
+    },
+    {
+      "x": 592,
+      "y": 536,
+      "width": 64,
+      "height": 56
+    }
+  ],
+  "spawns": [
+    {
+      "id": "spawn_01",
+      "x": 420,
+      "y": 344
+    },
+    {
+      "id": "spawn_02",
+      "x": 468,
+      "y": 344
+    },
+    {
+      "id": "spawn_03",
+      "x": 516,
+      "y": 344
+    },
+    {
+      "id": "spawn_04",
+      "x": 420,
+      "y": 392
+    },
+    {
+      "id": "spawn_05",
+      "x": 468,
+      "y": 392
+    },
+    {
+      "id": "spawn_06",
+      "x": 516,
+      "y": 392
+    }
+  ],
+  "npc": {
+    "x": 736,
+    "y": 170,
+    "interaction_radius": 64
+  },
+  "search_points": [
+    {
+      "id": "fridge_01",
+      "label": "Refrigerator",
+      "x": 80,
+      "y": 138,
+      "tags": [
+        "cold",
+        "dairy"
+      ]
+    },
+    {
+      "id": "cupboard_01",
+      "label": "Kitchen cupboard",
+      "x": 180,
+      "y": 122,
+      "tags": [
+        "dry",
+        "storage"
+      ]
+    },
+    {
+      "id": "shelf_01",
+      "label": "Spice shelf",
+      "x": 292,
+      "y": 122,
+      "tags": [
+        "spice",
+        "dry"
+      ]
+    },
+    {
+      "id": "crate_01",
+      "label": "Delivery crate",
+      "x": 392,
+      "y": 122,
+      "tags": [
+        "delivery",
+        "storage"
+      ]
+    },
+    {
+      "id": "prep_01",
+      "label": "Prep counter",
+      "x": 508,
+      "y": 122,
+      "tags": [
+        "prep",
+        "produce"
+      ]
+    },
+    {
+      "id": "oven_01",
+      "label": "Oven",
+      "x": 636,
+      "y": 122,
+      "tags": [
+        "hot",
+        "kitchen"
+      ]
+    },
+    {
+      "id": "shelf_02",
+      "label": "Tea shelf",
+      "x": 748,
+      "y": 122,
+      "tags": [
+        "tea",
+        "dry"
+      ]
+    },
+    {
+      "id": "cabinet_01",
+      "label": "Storage cabinet",
+      "x": 860,
+      "y": 122,
+      "tags": [
+        "storage",
+        "dry"
+      ]
+    },
+    {
+      "id": "table_01",
+      "label": "Window table",
+      "x": 114,
+      "y": 198,
+      "tags": [
+        "dining",
+        "table"
+      ]
+    },
+    {
+      "id": "table_02",
+      "label": "Flower table",
+      "x": 314,
+      "y": 198,
+      "tags": [
+        "dining",
+        "table"
+      ]
+    },
+    {
+      "id": "table_03",
+      "label": "Corner table",
+      "x": 114,
+      "y": 374,
+      "tags": [
+        "dining",
+        "table"
+      ]
+    },
+    {
+      "id": "table_04",
+      "label": "Center table",
+      "x": 314,
+      "y": 374,
+      "tags": [
+        "dining",
+        "table"
+      ]
+    },
+    {
+      "id": "counter_01",
+      "label": "Service counter",
+      "x": 736,
+      "y": 290,
+      "tags": [
+        "service",
+        "counter"
+      ]
+    },
+    {
+      "id": "display_01",
+      "label": "Pastry display",
+      "x": 504,
+      "y": 306,
+      "tags": [
+        "display",
+        "food"
+      ]
+    },
+    {
+      "id": "drawer_01",
+      "label": "Utensil drawer",
+      "x": 860,
+      "y": 374,
+      "tags": [
+        "utensils",
+        "storage"
+      ]
+    },
+    {
+      "id": "crate_02",
+      "label": "Pantry basket",
+      "x": 736,
+      "y": 374,
+      "tags": [
+        "produce",
+        "storage"
+      ]
+    },
+    {
+      "id": "sink_01",
+      "label": "Wash station",
+      "x": 624,
+      "y": 374,
+      "tags": [
+        "water",
+        "kitchen"
+      ]
+    },
+    {
+      "id": "cabinet_02",
+      "label": "Lower cabinet",
+      "x": 860,
+      "y": 518,
+      "tags": [
+        "storage",
+        "dry"
+      ]
+    },
+    {
+      "id": "shelf_03",
+      "label": "Serving shelf",
+      "x": 736,
+      "y": 518,
+      "tags": [
+        "service",
+        "storage"
+      ]
+    },
+    {
+      "id": "crate_03",
+      "label": "Supply box",
+      "x": 624,
+      "y": 518,
+      "tags": [
+        "delivery",
+        "storage"
+      ]
+    }
+  ]
+}
