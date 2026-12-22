@@ -292,7 +292,13 @@ export function GamePlayView({
           </span>
           <div className="flex items-center gap-1 rounded bg-[#352318] px-2 py-0.5 text-xs font-semibold shrink-0">
             <Clock className="h-3 w-3 text-amber-400" />
-            <span className="font-mono-num">{formatMs(snapshot.remaining_ms)}</span>
+            <span className="font-mono-num">
+              {formatMs(
+                snapshot.status === 'COUNTDOWN' && snapshot.remaining_ms > 5000
+                  ? snapshot.remaining_ms - 90000
+                  : snapshot.remaining_ms
+              )}
+            </span>
           </div>
           <span className="hidden md:inline text-xs text-[#E8D5BE] shrink-0">
             <strong>{activePlayers.length}</strong> active ·{' '}
