@@ -8,7 +8,10 @@ import {
   Hand,
   ListChecks,
   Lock,
+  Map as MapIcon,
+  Maximize2,
   MessageSquare,
+  Minimize2,
   RotateCw,
   Shield,
   SlidersHorizontal,
@@ -18,6 +21,7 @@ import {
   Wifi,
   WifiOff,
   X,
+  ZoomIn,
 } from 'lucide-react';
 import { ChaiwalaPortrait } from '@/components/ChaiwalaPortrait';
 import { TouchJoystick } from '@/components/TouchJoystick';
@@ -69,12 +73,12 @@ export function GamePlayView({
   onNpcInteract,
   onClueAnswer,
 }: GamePlayViewProps) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const stageAreaRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<CafeScene | null>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
 
-  const [canvasSize, setCanvasSize] = useState({ width: 720, height: 480 });
   const [proximityTarget, setProximityTarget] = useState<
     { kind: 'point'; point: SearchPoint } | { kind: 'npc' } | null
   >(null);
@@ -88,6 +92,8 @@ export function GamePlayView({
     typeof window !== 'undefined' ? window.innerHeight > window.innerWidth : false
   );
   const [allowPortraitFallback, setAllowPortraitFallback] = useState(false);
+  const [cameraMode, setCameraMode] = useState<'auto' | 'follow' | 'overview'>('auto');
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const [openDrawer, setOpenDrawer] = useState<DrawerTab>(null);
   const [showDevMenu, setShowDevMenu] = useState(false);
@@ -109,33 +115,25 @@ export function GamePlayView({
     }
   }, [isTouchDevice]);
 
-  // Track viewport size & orientation so the 3:2 canvas fits 100dvh with zero scrolling
+  // Track orientation & fullscreen state
   useEffect(() => {
     function updateLayout() {
       setIsPortrait(window.innerHeight > window.innerWidth);
-      const area = stageAreaRef.current;
-      if (!area) return;
-      const pad = window.innerWidth < 640 ? 8 : 16;
-      const availW = Math.max(240, area.clientWidth - pad);
-      const availH = Math.max(160, area.clientHeight - pad);
-      const width = Math.floor(Math.min(availW, availH * 1.5));
-      const height = Math.floor(width / 1.5);
-      setCanvasSize({ width, height });
+      setIsFullscreen(Boolean(document.fullscreenElement));
     }
 
     updateLayout();
-    const ro = new ResizeObserver(updateLayout);
-    if (stageAreaRef.current) ro.observe(stageAreaRef.current);
     window.addEventListener('resize', updateLayout);
     window.addEventListener('orientationchange', updateLayout);
+    document.addEventListener('fullscreenchange', updateLayout);
     return () => {
-      ro.disconnect();
       window.removeEventListener('resize', updateLayout);
       window.removeEventListener('orientationchange', updateLayout);
+      document.removeEventListener('fullscreenchange', updateLayout);
     };
   }, []);
 
-  // Boot Phaser once
+  // Boot Phaser once with full-viewport RESIZE scaling
   useEffect(() => {
     if (!containerRef.current || gameRef.current) return;
 
@@ -150,12 +148,12 @@ export function GamePlayView({
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       parent: containerRef.current,
-      width: 960,
-      height: 640,
+      width: containerRef.current.clientWidth || 960,
+      height: containerRef.current.clientHeight || 640,
       pixelArt: true,
-      backgroundColor: '#5B3922',
+      backgroundColor: '#1A100A',
       scale: {
-        mode: Phaser.Scale.FIT,
+        mode: Phaser.Scale.RESIZE,
         autoCenter: Phaser.Scale.NO_CENTER,
       },
       scene: [scene],
@@ -246,8 +244,27 @@ export function GamePlayView({
     mockDevControls.toggleTeammateDisconnect(outingId);
   }
 
+  function toggleCameraMode() {
+    const next = cameraMode === 'overview' ? 'follow' : 'overview';
+    setCameraMode(next);
+    sceneRef.current?.setCameraMode(next);
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        await (rootRef.current ?? document.documentElement).requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Ignore on browsers that block fullscreen (e.g. iOS Safari)
+    }
+  }
+
   return (
     <div
+      ref={rootRef}
       className="fixed inset-0 bg-[#1A100A] text-[#FFFDF9] flex flex-col overflow-hidden select-none"
       style={{
         paddingTop: 'env(safe-area-inset-top)',
@@ -349,6 +366,39 @@ export function GamePlayView({
             )}
           </button>
 
+          {!isSpectator && (
+            <button
+              type="button"
+              onClick={toggleCameraMode}
+              title={cameraMode === 'overview' ? 'Zoom in on player' : 'View full café map'}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#4A3222] bg-[#2B1D14] px-2 py-1 text-[11px] text-[#E8D5BE] hover:bg-[#3B281C] cursor-pointer"
+            >
+              {cameraMode === 'overview' ? (
+                <ZoomIn className="h-3.5 w-3.5 text-amber-300" />
+              ) : (
+                <MapIcon className="h-3.5 w-3.5 text-amber-300" />
+              )}
+              <span className="hidden md:inline">
+                {cameraMode === 'overview' ? 'Zoom' : 'Map'}
+              </span>
+            </button>
+          )}
+
+          {typeof document !== 'undefined' && document.fullscreenEnabled && (
+            <button
+              type="button"
+              onClick={() => void toggleFullscreen()}
+              title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+              className="inline-flex items-center rounded-lg border border-[#4A3222] bg-[#2B1D14] p-1 text-[#E8D5BE] hover:bg-[#3B281C] cursor-pointer"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="h-3.5 w-3.5" />
+              ) : (
+                <Maximize2 className="h-3.5 w-3.5" />
+              )}
+            </button>
+          )}
+
           {!isTouchDevice && (
             <button
               type="button"
@@ -428,14 +478,11 @@ export function GamePlayView({
           </button>
         )}
 
-        {/* Pixel-Exact 3:2 Café Canvas Frame */}
-        <div
-          style={{ width: `${canvasSize.width}px`, height: `${canvasSize.height}px` }}
-          className="relative rounded-xl overflow-hidden border border-[#4A3222] bg-[#3B2518] shadow-2xl shrink-0"
-        >
+        {/* Full-Viewport Edge-to-Edge Café Canvas */}
+        <div className="relative w-full h-full overflow-hidden">
           <div
             ref={containerRef}
-            className="w-full h-full [&>canvas]:block [&>canvas]:w-full [&>canvas]:h-full"
+            className="w-full h-full [&>canvas]:block"
           />
 
           {/* Countdown Overlay */}
@@ -766,7 +813,40 @@ export function GamePlayView({
                     </div>
                   </div>
 
-                  {!isTouchDevice && (
+                  {!isSpectator && (
+            <button
+              type="button"
+              onClick={toggleCameraMode}
+              title={cameraMode === 'overview' ? 'Zoom in on player' : 'View full café map'}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#4A3222] bg-[#2B1D14] px-2 py-1 text-[11px] text-[#E8D5BE] hover:bg-[#3B281C] cursor-pointer"
+            >
+              {cameraMode === 'overview' ? (
+                <ZoomIn className="h-3.5 w-3.5 text-amber-300" />
+              ) : (
+                <MapIcon className="h-3.5 w-3.5 text-amber-300" />
+              )}
+              <span className="hidden md:inline">
+                {cameraMode === 'overview' ? 'Zoom' : 'Map'}
+              </span>
+            </button>
+          )}
+
+          {typeof document !== 'undefined' && document.fullscreenEnabled && (
+            <button
+              type="button"
+              onClick={() => void toggleFullscreen()}
+              title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+              className="inline-flex items-center rounded-lg border border-[#4A3222] bg-[#2B1D14] p-1 text-[#E8D5BE] hover:bg-[#3B281C] cursor-pointer"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="h-3.5 w-3.5" />
+              ) : (
+                <Maximize2 className="h-3.5 w-3.5" />
+              )}
+            </button>
+          )}
+
+          {!isTouchDevice && (
                     <p className="text-[11px] text-[#9E8267] pt-1 border-t border-[#3B271B]">
                       Desktop controls: <strong>WASD</strong> / <strong>Arrow keys</strong> to move ·{' '}
                       <strong>E</strong> to search or talk to Chaiwala.

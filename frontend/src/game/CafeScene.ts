@@ -71,6 +71,8 @@ export class CafeScene extends Phaser.Scene {
   private lastProximityKey = '';
   private isCreated = false;
   private pendingSnapshot: { snapshot: GameStateSnapshot; currentUserId: string } | null = null;
+  private cameraMode: 'auto' | 'follow' | 'overview' = 'auto';
+  private followingUserId: string | null = null;
 
   constructor(callbacks: CafeSceneCallbacks) {
     super({ key: 'CafeScene' });
@@ -165,10 +167,59 @@ export class CafeScene extends Phaser.Scene {
     }
 
     this.isCreated = true;
+    this.cameras.main.setRoundPixels(true);
+    this.scale.on('resize', this.updateCamera, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off('resize', this.updateCamera, this);
+    });
+
     if (this.pendingSnapshot) {
       const { snapshot, currentUserId } = this.pendingSnapshot;
       this.pendingSnapshot = null;
       this.applySnapshot(snapshot, currentUserId);
+    }
+    this.updateCamera();
+  }
+
+  setCameraMode(mode: 'auto' | 'follow' | 'overview'): void {
+    this.cameraMode = mode;
+    this.updateCamera();
+  }
+
+  private updateCamera(): void {
+    if (!this.isCreated) return;
+    const cam = this.cameras.main;
+    const w = this.scale.width;
+    const h = this.scale.height;
+    if (w <= 0 || h <= 0) return;
+
+    const localVisual = this.playerVisuals.get(this.currentUserId);
+    const localPlayer = this.snapshot?.players.find((p) => p.user.id === this.currentUserId);
+    const localActive = Boolean(
+      localVisual && localVisual.sprite.visible && localPlayer?.status === 'ACTIVE'
+    );
+
+    const isCompactViewport = w < 960 || h < 580;
+    const shouldFollow =
+      localActive &&
+      (this.cameraMode === 'follow' || (this.cameraMode === 'auto' && isCompactViewport));
+
+    if (shouldFollow && localVisual) {
+      const coverZoom = Math.max(w / CAFE_MANIFEST.width, h / CAFE_MANIFEST.height);
+      const targetZoom = Math.min(2.2, Math.max(coverZoom, isCompactViewport ? 1.55 : 1.35));
+      cam.setBounds(0, 0, CAFE_MANIFEST.width, CAFE_MANIFEST.height);
+      cam.setZoom(targetZoom);
+      if (this.followingUserId !== this.currentUserId) {
+        this.followingUserId = this.currentUserId;
+        cam.startFollow(localVisual.sprite, true, 0.16, 0.16);
+      }
+    } else {
+      this.followingUserId = null;
+      cam.stopFollow();
+      cam.removeBounds();
+      const fitZoom = Math.min(w / CAFE_MANIFEST.width, h / CAFE_MANIFEST.height);
+      cam.setZoom(fitZoom);
+      cam.centerOn(CAFE_MANIFEST.width / 2, CAFE_MANIFEST.height / 2);
     }
   }
 
@@ -323,6 +374,7 @@ export class CafeScene extends Phaser.Scene {
         this.playerVisuals.delete(uid);
       }
     }
+    this.updateCamera();
   }
 
   private syncPlayerVisual(

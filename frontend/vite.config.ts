@@ -12,6 +12,8 @@ export default defineConfig({
     },
   },
   server: {
+    host: true,
+    allowedHosts: true,
     fs: {
       allow: [path.resolve(__dirname, '..')],
     },
