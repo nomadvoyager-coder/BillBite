@@ -1,0 +1,51 @@
+# Secrets and local configuration
+.env
+**/.env
+.env.*
+!.env.example
+**/.env.example
+!**/.env.example
+
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+
+# Temporary files, logs, and coverage output
+.python-temp/
+**/.python-temp/
+tmp/
+.tmp/
+*.tmp
+*.log
+logs/
+**/logs/
+*.coverage
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Local databases, uploads, and generated media
+*.sqlite3
+*.db
+media/
+**/media/
+uploads/
+**/uploads/
+
+# Frontend dependencies and generated output
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+**/build/
