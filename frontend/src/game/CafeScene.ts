@@ -522,7 +522,7 @@ export class CafeScene extends Phaser.Scene {
     const now = performance.now();
     if (canMove) {
       if (dx !== 0 || dy !== 0) {
-        if (now - this.lastSentMoveAt >= 50) {
+        if (now - this.lastSentMoveAt >= 55) {
           this.lastSentMoveAt = now;
           this.lastSentNonZero = true;
           this.callbacks.onMoveInput(dx, dy);

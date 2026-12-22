@@ -492,7 +492,9 @@ export function GamePlayView({
                 Get Ready — Find 1 Ingredient
               </p>
               <div className="mt-1 font-display text-6xl sm:text-7xl font-bold text-white drop-shadow-lg">
-                {Math.max(1, Math.ceil(snapshot.remaining_ms / 1000))}
+                {snapshot.remaining_ms > 5000
+                  ? Math.max(1, Math.ceil((snapshot.remaining_ms - 90000) / 1000))
+                  : Math.max(1, Math.ceil(snapshot.remaining_ms / 1000))}
               </div>
             </div>
           )}
