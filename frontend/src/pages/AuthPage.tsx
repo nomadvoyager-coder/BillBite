@@ -144,7 +144,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder={mode === 'signup' ? '8+ characters' : '••••••••'}
               className="w-full rounded-xl border border-[#DEC9AC] bg-white px-3.5 py-2.5 text-sm text-[#2B1D14] placeholder:text-[#B49A83] focus:border-[#D96B27] focus:outline-none focus:ring-2 focus:ring-[#D96B27]/20"
             />
           </div>

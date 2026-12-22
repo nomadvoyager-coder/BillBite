@@ -175,8 +175,10 @@ export function OutingPage() {
             break;
           }
           case 'hint': {
-            setHints((prev) => [msg.data, ...prev]);
-            pushToast('info', `Chaiwala tip: ${msg.data.text}`);
+            if (msg.data.level > 0) {
+              setHints((prev) => [msg.data, ...prev]);
+              pushToast('info', `Chaiwala tip: ${msg.data.text}`);
+            }
             break;
           }
           case 'clue_result': {
