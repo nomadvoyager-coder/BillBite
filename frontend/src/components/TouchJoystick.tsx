@@ -5,15 +5,17 @@ interface TouchJoystickProps {
   onVectorChange: (dx: number, dy: number) => void;
 }
 
-const MAX_RADIUS = 38;
+const MAX_RADIUS = 26;
 
 export function TouchJoystick({ disabled = false, onVectorChange }: TouchJoystickProps) {
   const baseRef = useRef<HTMLDivElement | null>(null);
   const activePointerId = useRef<number | null>(null);
   const [knobOffset, setKnobOffset] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
 
   function resetJoystick() {
     activePointerId.current = null;
+    setIsDragging(false);
     setKnobOffset({ x: 0, y: 0 });
     onVectorChange(0, 0);
   }
@@ -34,7 +36,7 @@ export function TouchJoystick({ disabled = false, onVectorChange }: TouchJoystic
     const oy = dist > 0 ? Math.sin(angle) * clamped : 0;
     setKnobOffset({ x: ox, y: oy });
 
-    if (dist < 6) {
+    if (dist < 5) {
       onVectorChange(0, 0);
     } else {
       onVectorChange(ox / MAX_RADIUS, oy / MAX_RADIUS);
@@ -44,6 +46,7 @@ export function TouchJoystick({ disabled = false, onVectorChange }: TouchJoystic
   function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
     if (disabled || activePointerId.current !== null) return;
     activePointerId.current = e.pointerId;
+    setIsDragging(true);
     e.currentTarget.setPointerCapture(e.pointerId);
     updateFromPointer(e.clientX, e.clientY);
   }
@@ -70,16 +73,20 @@ export function TouchJoystick({ disabled = false, onVectorChange }: TouchJoystic
       onPointerCancel={handlePointerEnd}
       onLostPointerCapture={resetJoystick}
       aria-label="Movement joystick"
-      className={`touch-game-surface relative h-28 w-28 rounded-full border-2 border-[#C8A377] bg-[#2B1D14]/35 backdrop-blur-xs flex items-center justify-center ${
-        disabled ? 'opacity-35 pointer-events-none' : ''
+      className={`touch-game-surface relative h-20 w-20 rounded-full border border-[#FCECD2]/45 bg-[#2B1D14]/30 backdrop-blur-[1px] flex items-center justify-center transition-opacity ${
+        disabled
+          ? 'opacity-20 pointer-events-none'
+          : isDragging
+            ? 'opacity-75'
+            : 'opacity-35'
       }`}
     >
-      <div className="h-12 w-12 rounded-full border border-white/25 pointer-events-none" />
+      <div className="h-9 w-9 rounded-full border border-white/20 pointer-events-none" />
       <div
         style={{
           transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)`,
         }}
-        className="absolute h-11 w-11 rounded-full bg-[#D96B27] border-2 border-[#FFFDF9] shadow-md pointer-events-none transition-transform duration-75"
+        className="absolute h-8 w-8 rounded-full bg-[#D96B27] border border-[#FFFDF9]/85 shadow-sm pointer-events-none transition-transform duration-75"
       />
     </div>
   );
