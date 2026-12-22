@@ -18,7 +18,7 @@ def group_row(g):
     return {"id": str(g.id), "name": g.name, "members": [user_row(u) for u in g.members.order_by("username")], "previous_payer": user_row(last.payer) if last else None}
 def outing_row(o):
     return {"id": str(o.id), "group_id": str(o.group_id), "host_id": str(o.host_id), "treat": o.treat, "mode": o.mode,
-      "status": o.status, "config_version": o.config_version, "participants": [{"user": user_row(p.user), "exempt": p.exempt, "approved": p.approved, "ready": p.ready} for p in o.participants.select_related("user")],
+      "status": o.status, "config_version": o.config_version, "participants": [{"user": user_row(p.user), "exempt": p.exempt, "approved": p.approved, "ready": p.ready} for p in o.outingparticipant_set.select_related("user")],
       "match_id": str(o.match_id) if o.match_id else None, "payer_id": str(o.match.payer_id) if o.match_id and o.match.payer_id else None}
 def err(code, message, status_code=400): return Response({"error": {"code": code, "message": message}}, status=status_code)
 def participant(o, u): return o.outingparticipant_set.filter(user=u).exists()

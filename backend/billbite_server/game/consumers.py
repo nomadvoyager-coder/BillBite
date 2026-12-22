@@ -116,7 +116,7 @@ class OutingConsumer(AsyncJsonWebsocketConsumer):
     @database_sync_to_async
     @transaction.atomic
     def start_data(self):
-        o = Outing.objects.select_for_update().select_related("match").get(pk=self.outing_id)
+        o = Outing.objects.select_for_update(of=("self",)).select_related("match").get(pk=self.outing_id)
         rows = list(o.outingparticipant_set.select_related("user"))
         return o, rows
 
